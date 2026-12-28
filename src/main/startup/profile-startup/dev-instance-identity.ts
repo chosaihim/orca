@@ -56,8 +56,9 @@ export function getDevInstanceIdentity(
 ): DevInstanceIdentity {
   if (!isDev) {
     return {
-      name: BASE_APP_NAME,
-      appName: BASE_APP_NAME,
+      // fork: distinct name from the installed Orca (menu bar, dock, About)
+      name: 'orca_shcho',
+      appName: 'orca_shcho',
       isDev: false,
       devLabel: null,
       devBranch: null,

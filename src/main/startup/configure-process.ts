@@ -226,6 +226,8 @@ export function configureDevUserDataPath(isDev: boolean): void {
   }
 
   if (!isDev) {
+    // fork: keep packaged state out of the installed Orca's userData (~/Library/Application Support/orca)
+    app.setPath('userData', join(app.getPath('appData'), 'orca-fork'))
     return
   }
   const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
