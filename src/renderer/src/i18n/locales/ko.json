@@ -1,4 +1,12 @@
 {
+  "orchestrationSidebar": {
+    "title": "오케스트레이션",
+    "question": "질문 있음",
+    "questions": "질문 {{value0}}개",
+    "empty": "진행 중인 작업이 없습니다",
+    "expand": "오케스트레이션 펼치기",
+    "collapse": "오케스트레이션 접기"
+  },
   "agentLaunch": {
     "connectSsh": "이 워크스페이스의 SSH 호스트에 연결한 후 다시 시도하세요.",
     "sshUnavailable": "이 SSH 호스트에서는 터미널 실행을 사용할 수 없습니다. 워크스페이스에서 터미널을 열고 에이전트를 시작하세요.",
@@ -8728,7 +8736,7 @@
           "setParentWorkspace": "상위 워크트리 설정...",
           "newChildWorktree": "새 하위 워크트리...",
           "workspaceSection": "워크스페이스",
-          "primaryDeleteDisabled": "기본 워크트리는 삭제할 수 없습니다. 대신 프로젝트를 제거하세요.",
+          "primaryDeleteDisabled": "기본 워크트리는 삭제할 수 없습니다. 대신 프로젝트를 숨기세요.",
           "deleteWorktree": "워크트리 삭제",
           "sleepWithDescendantsDescription": "메모리와 CPU를 확보하려면 이 워크스페이스와 모든 중첩 하위 항목의 활성 패널을 닫으세요.",
           "sleepThisWorkspace": "이 워크스페이스",

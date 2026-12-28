@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { EyeOff, Trash2 } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
@@ -24,6 +24,7 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
     worktree
   } = model
   const projectMissing = !isMultiContext && worktree.isMainWorktree && !removesProject
+  const hidesProject = !isMultiContext && !folderWorkspaceId && removesProject
   const label = contextDeletePending
     ? t('auto.components.sidebar.WorktreeContextMenu.b42391d8bf', 'Deleting…')
     : threadDeleteCount > 1
@@ -35,10 +36,7 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
           : folderWorkspaceId
             ? t('auto.components.sidebar.WorktreeContextMenu.250de158fd', 'Remove Workspace')
             : removesProject
-              ? t(
-                  'auto.components.sidebar.WorktreeContextMenu.f5ac91531d',
-                  'Remove Project from Orca'
-                )
+              ? t('sidebar.hiddenProjects.hideFromSidebar', 'Hide from Sidebar')
               : lineageDescendantCount > 0
                 ? t(
                     'auto.components.sidebar.WorktreeContextMenu.deleteWithDescendants',
@@ -63,14 +61,14 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
           <TooltipContent side="right" sideOffset={8} className="max-w-[200px]">
             {t(
               'auto.components.sidebar.WorktreeContextMenu.primaryDeleteDisabled',
-              "Primary worktree — can't be deleted. Remove the project instead."
+              "Primary worktree — can't be deleted. Hide the project instead."
             )}
           </TooltipContent>
         </Tooltip>
       ) : null}
       {/* Use Radix’s direct title prop for project-removal copy; wrapper elements break flat roving-keyboard navigation. */}
       <DropdownMenuItem
-        variant="destructive"
+        variant={hidesProject ? 'default' : 'destructive'}
         onSelect={handleDelete}
         disabled={
           contextDeletePending ||
@@ -86,7 +84,7 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
             : undefined
         }
       >
-        <Trash2 className="size-3.5" />
+        {hidesProject ? <EyeOff className="size-3.5" /> : <Trash2 className="size-3.5" />}
         {label}
         {shouldShowWorktreeContextMenuDeleteShortcut({
           isMultiContext,

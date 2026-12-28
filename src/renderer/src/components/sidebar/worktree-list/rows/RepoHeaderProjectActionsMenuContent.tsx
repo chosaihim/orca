@@ -6,8 +6,7 @@ import {
   FolderInput,
   FolderTree,
   Shapes,
-  SlidersHorizontal,
-  Trash2
+  SlidersHorizontal
 } from 'lucide-react'
 import {
   DropdownMenuContent,
@@ -161,10 +160,6 @@ export function RepoHeaderProjectActionsMenuContent({
       >
         <EyeOff className="size-3.5" />
         {t('sidebar.hiddenProjects.hideFromSidebar', 'Hide from Sidebar')}
-      </DropdownMenuItem>
-      <DropdownMenuItem variant="destructive" onSelect={() => actions.onRemoveProject(repo)}>
-        <Trash2 className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeList.c83968f87f', 'Remove Project')}
       </DropdownMenuItem>
     </DropdownMenuContent>
   )

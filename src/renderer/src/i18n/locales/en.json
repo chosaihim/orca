@@ -1,4 +1,12 @@
 {
+  "orchestrationSidebar": {
+    "title": "Orchestration",
+    "question": "Question",
+    "questions": "Questions: {{value0}}",
+    "empty": "No workers running",
+    "expand": "Expand orchestration",
+    "collapse": "Collapse orchestration"
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",
@@ -10117,7 +10125,7 @@
           "setParentWorkspace": "Set Parent Worktree...",
           "newChildWorktree": "New Child Worktree...",
           "workspaceSection": "Workspace",
-          "primaryDeleteDisabled": "Primary worktree — can't be deleted. Remove the project instead.",
+          "primaryDeleteDisabled": "Primary worktree — can't be deleted. Hide the project instead.",
           "deleteWorktree": "Delete Worktree",
           "sleepWithDescendantsDescription": "Close active panels in this workspace and every nested descendant to free up memory and CPU.",
           "sleepThisWorkspace": "This Workspace",

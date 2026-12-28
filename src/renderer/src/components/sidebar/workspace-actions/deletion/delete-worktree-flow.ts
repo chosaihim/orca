@@ -10,6 +10,7 @@ import {
   showNoDeletableWorkspacesToast,
   showWorkspaceListChangedToast
 } from '../../worktree-list/listing/stale-workspace-list-toast'
+import { setProjectHidden } from '../../hidden-projects/set-project-hidden'
 import { getWorkspaceDeleteLineage } from './workspace-delete-lineage'
 import { resolveSshWorkspaceForget } from './ssh-workspace-forget-resolution'
 import { resolveWorktreeOperationRouteForHost } from '@/lib/workspace/ownership/worktree-operation-route'
@@ -74,11 +75,16 @@ export function runWorktreeDelete(worktreeId: string, options: WorktreeDeleteOpt
       hostId: target.hostId,
       settings: state.settings
     })
+    // orca_shcho: Delete on a primary checkout hides the project (with Undo); removal lives in Project Settings only.
+    if (repo) {
+      void setProjectHidden([repo], true, repo.displayName)
+      return
+    }
     // Git cannot remove primary checkouts; offer project removal while retaining files on disk.
     state.openModal('confirm-remove-folder', {
       repoId: target.repoId,
-      displayName: repo?.displayName ?? target.displayName,
-      hostId: getWorktreeExecutionHostId(target, repo ?? undefined)
+      displayName: target.displayName,
+      hostId: getWorktreeExecutionHostId(target, undefined)
     })
     return
   }
