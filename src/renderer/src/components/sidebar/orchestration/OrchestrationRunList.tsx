@@ -1,3 +1,4 @@
+import { SquareTerminal } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
 import { AttentionDot } from '@/components/bots/AttentionDot'
 import { WorkerActivityRow } from '@/components/bots/WorkerActivityRow'
@@ -8,9 +9,12 @@ import {
   sessionWorkerRestingLabel
 } from '@/lib/orchestration-session-worker-status'
 import { selectOrchestrationWorkerWorkspaceLabel } from '@/lib/orchestration-worker-workspace-label'
+import { cn } from '@/lib/class-names'
+import { FORK_ACCENT_SELECTED } from '@/lib/fork-accent'
 import { getWorktreeStatusLabel } from '@/lib/workspace/activity/worktree-status'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useAppStore } from '@/store'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   sessionWorkerIsRunning,
   sessionWorkerNeverStarted
@@ -44,11 +48,13 @@ function WorkerRow({
   worker,
   objective,
   marked,
+  tabId,
   onOpen
 }: {
   worker: OrchestrationRunWorker
   objective: string
   marked: boolean
+  tabId: string | undefined
   onOpen: () => void
 }): React.JSX.Element {
   const statusLabel = useStatusLabel()
@@ -58,71 +64,98 @@ function WorkerRow({
   const workspace = useAppStore((state) =>
     worktreeId ? selectOrchestrationWorkerWorkspaceLabel(state, worktreeId) : null
   )
+  const selected = useAppStoreFields(
+    ['activeTabType', 'activeTabId', 'activeWorktreeId'],
+    (state) =>
+      tabId !== undefined &&
+      state.activeTabType === 'terminal' &&
+      state.activeTabId === tabId &&
+      state.activeWorktreeId === worktreeId
+  )
   const status = [
     statusLabel(worker),
     settledAt === null ? null : formatUiShortTimeAgo(settledAt, locale, Math.max(now, settledAt)),
     worker.message ?? workspace
   ]
   return (
-    <WorkerActivityRow
-      dispatchId={worker.dispatchId}
-      title={worker.title}
-      dot={null}
-      running={sessionWorkerIsRunning(worker)}
-      origin={objective}
-      coordinator={objective}
-      workspaceId={worktreeId}
-      worker={worker}
-      icon={<AgentTypeIcon agentType={worker.agent} size={14} />}
-      meta={
-        marked ? (
-          <span className="flex h-4 items-center">
-            <AttentionDot />
+    <div
+      className={cn(selected && ['rounded-sm', FORK_ACCENT_SELECTED])}
+      aria-current={selected ? 'page' : undefined}
+    >
+      <WorkerActivityRow
+        dispatchId={worker.dispatchId}
+        title={worker.title}
+        dot={null}
+        running={sessionWorkerIsRunning(worker)}
+        origin={objective}
+        coordinator={objective}
+        workspaceId={worktreeId}
+        worker={worker}
+        icon={
+          // The host forgets which agent it was once the worker's terminal is released.
+          worker.agent ? (
+            <AgentTypeIcon agentType={worker.agent} size={14} />
+          ) : (
+            <SquareTerminal className="size-3.5 text-muted-foreground" />
+          )
+        }
+        meta={
+          marked ? (
+            <span className="flex h-4 items-center">
+              <AttentionDot />
+            </span>
+          ) : null
+        }
+        detail={
+          <span className="flex min-w-0 items-center gap-1 text-2xs text-muted-foreground">
+            <StatusIndicator
+              status={worker.pendingQuestion ? 'permission' : sessionWorkerLook(worker).status}
+              showTooltip={false}
+            />
+            <span className="truncate">{status.filter(Boolean).join(' · ')}</span>
           </span>
-        ) : null
-      }
-      detail={
-        <span className="flex min-w-0 items-center gap-1 text-2xs text-muted-foreground">
-          <StatusIndicator
-            status={worker.pendingQuestion ? 'permission' : sessionWorkerLook(worker).status}
-            showTooltip={false}
-          />
-          <span className="truncate">{status.filter(Boolean).join(' · ')}</span>
-        </span>
-      }
-      canStop={false}
-      target={ORCHESTRATION_TARGET}
-      onOpen={sessionWorkerNeverStarted(worker) ? undefined : onOpen}
-    />
+        }
+        canStop={false}
+        target={ORCHESTRATION_TARGET}
+        onOpen={sessionWorkerNeverStarted(worker) ? undefined : onOpen}
+      />
+    </div>
   )
 }
 
 export function OrchestrationRunList({
   runs,
   isNew,
+  openedTabs,
   onOpen
 }: {
   runs: readonly OrchestrationRun[]
   /** A report that arrived since the list opened and was not opened yet. */
   isNew: (worker: OrchestrationRunWorker) => boolean
+  /** The tab each opened worker landed in, by Dispatch, for one whose terminal the host no longer lists. */
+  openedTabs: ReadonlyMap<string, string>
   onOpen: (worker: OrchestrationRunWorker) => void
 }): React.JSX.Element {
   return (
     <>
       {runs.map((run) => (
         <section key={run.id} aria-label={run.objective}>
-          <h3
-            className="truncate px-2 py-0.5 text-2xs font-medium text-muted-foreground"
-            title={run.objective}
-          >
-            {run.objective}
-          </h3>
+          {/* A lone worker usually carries the Run's own words; saying them twice adds nothing. */}
+          {run.workers.length === 1 && run.workers[0]?.title === run.objective ? null : (
+            <h3
+              className="truncate px-2 py-0.5 text-2xs font-medium text-muted-foreground"
+              title={run.objective}
+            >
+              {run.objective}
+            </h3>
+          )}
           {run.workers.map((worker) => (
             <WorkerRow
               key={worker.dispatchId}
               worker={worker}
               objective={run.objective}
               marked={worker.pendingQuestion === true || isNew(worker)}
+              tabId={worker.tabId ?? openedTabs.get(worker.dispatchId)}
               onOpen={() => onOpen(worker)}
             />
           ))}

@@ -67,7 +67,11 @@ export async function startOrchestration(): Promise<void> {
     requestId: createNonSecureContextUuid(),
     agent,
     worktreeId,
-    prompt: '/orchestration',
+    // Without the rule the agent does small jobs itself, and nothing shows under this workspace.
+    prompt: `/orchestration ${translate(
+      'orchestrationSidebar.startPrompt',
+      'Start a new worker for every task I give you, even a small one, instead of doing it yourself. Start it in the workspace of the project the task belongs to (worker-start --worktree path:<project folder>), not in yours; use yours only when no project fits. Give each worker a short title (under 20 characters). Task:'
+    )} `,
     promptDelivery: 'draft'
   })
 }

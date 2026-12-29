@@ -97,6 +97,17 @@ describe('buildOrchestrationRuns', () => {
     expect(built?.workers.map(({ dispatchId }) => dispatchId)).toEqual(['ctx_a2'])
   })
 
+  it('gives a worker the tab of its own terminal', () => {
+    const [built] = buildOrchestrationRuns(
+      [run],
+      [worker('a'), worker('b')],
+      details(['a', 'b']),
+      NOW,
+      new Map([['term_a', { worktreeId: 'folder:1', tabId: 'tab_a' }]])
+    )
+    expect(built?.workers.map(({ tabId }) => tabId)).toEqual(['tab_a', null])
+  })
+
   it('places a Run in the workspace of its coordinator terminal', () => {
     const place = (handles: [string, string][]): string | null | undefined =>
       buildOrchestrationRuns(
@@ -104,7 +115,7 @@ describe('buildOrchestrationRuns', () => {
         [worker('a')],
         details(['a']),
         NOW,
-        new Map(handles)
+        new Map(handles.map(([handle, worktreeId]) => [handle, { worktreeId, tabId: 'tab' }]))
       )[0]?.coordinatorWorktreeId
     expect(place([['term_boss', 'folder:1']])).toBe('folder:1')
     expect(place([['term_other', 'folder:1']])).toBeNull()

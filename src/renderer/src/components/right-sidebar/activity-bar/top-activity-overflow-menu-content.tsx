@@ -2,6 +2,7 @@ import React from 'react'
 import type { ActivityBarPosition, ActiveRightSidebarTab } from '#shared/ui-chrome/ui-chrome-types'
 import type { CheckStatus as CoarseCheckStatus } from '#shared/github/pull-requests/pull-request-types'
 import { cn } from '@/lib/class-names'
+import { forkPanelIconClass } from '@/lib/fork-accent'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import {
   DropdownMenuContent,
@@ -89,7 +90,7 @@ export function TopActivityOverflowMenuContent({
                 aria-current={active ? 'page' : undefined}
                 aria-label={activityItemAriaLabel(item, status, t)}
               >
-                <Icon size={14} />
+                <Icon size={14} className={forkPanelIconClass(item.pluginKey)} />
                 <span>{item.title}</span>
                 {status && status !== 'neutral' ? (
                   <span

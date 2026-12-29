@@ -1,5 +1,8 @@
 {
   "orchestrationSidebar": {
+    "startPrompt": "Start a new worker for every task I give you, even a small one, instead of doing it yourself. Start it in the workspace of the project the task belongs to (worker-start --worktree path:<project folder>), not in yours; use yours only when no project fits. Give each worker a short title (under 20 characters). Task:",
+    "expandOne": "Expand {{value0}}",
+    "collapseOne": "Collapse {{value0}}",
     "start": "New orchestration",
     "noGroup": "Add a project folder first.",
     "title": "Orchestration",
@@ -9,6 +12,10 @@
     "expand": "Expand orchestration",
     "collapse": "Collapse orchestration"
   },
+  "forkTokens": {
+    "mine": "Limits & daily"
+  },
+
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",

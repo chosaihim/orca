@@ -4,6 +4,7 @@ import type { ActivityBarPosition, ActiveRightSidebarTab } from '#shared/ui-chro
 import type { CheckStatus as CoarseCheckStatus } from '#shared/github/pull-requests/pull-request-types'
 type CheckStatus = CoarseCheckStatus | 'cancelled'
 import { cn } from '@/lib/class-names'
+import { forkPanelIconClass } from '@/lib/fork-accent'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { RIGHT_SIDEBAR_HEADER_NO_DRAG_CLASS_NAME } from '../layout/right-sidebar-titlebar-drag-regions'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -275,7 +276,7 @@ export function ActivityBarButton({
               : 'bg-pill-bg group-hover:bg-pill-hover-bg'
           )}
         >
-          <Icon size={isTop ? 14 : 18} />
+          <Icon size={isTop ? 14 : 18} className={forkPanelIconClass(item.pluginKey)} />
         </span>
       )}
 

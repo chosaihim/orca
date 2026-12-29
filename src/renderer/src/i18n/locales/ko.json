@@ -1,5 +1,8 @@
 {
   "orchestrationSidebar": {
+    "startPrompt": "앞으로 내가 시키는 일은 작아도 직접 하지 말고 매번 새 일꾼을 띄워 맡겨줘. 일꾼은 네 자리가 아니라 그 일이 속한 프로젝트의 워크스페이스에 띄워줘(worker-start --worktree path:<프로젝트 폴더>). 맞는 프로젝트가 없을 때만 네 자리에 띄워줘. 일꾼 제목은 20자 안의 짧은 한국어로 붙여줘. 할 일:",
+    "expandOne": "{{value0}} 펼치기",
+    "collapseOne": "{{value0}} 접기",
     "start": "새 오케스트레이션",
     "noGroup": "먼저 프로젝트 폴더를 추가하세요.",
     "title": "오케스트레이션",
@@ -9,6 +12,10 @@
     "expand": "오케스트레이션 펼치기",
     "collapse": "오케스트레이션 접기"
   },
+  "forkTokens": {
+    "mine": "한도·일자별"
+  },
+
   "agentLaunch": {
     "connectSsh": "이 워크스페이스의 SSH 호스트에 연결한 후 다시 시도하세요.",
     "sshUnavailable": "이 SSH 호스트에서는 터미널 실행을 사용할 수 없습니다. 워크스페이스에서 터미널을 열고 에이전트를 시작하세요.",

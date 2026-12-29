@@ -8,6 +8,7 @@ import {
   type OrchestrationRun,
   type RunDetails,
   type RunRow,
+  type RunTerminal,
   type TaskRow,
   type WorkerRow
 } from './orchestration-runs'
@@ -70,10 +71,13 @@ function createReader(): () => Promise<OrchestrationRun[]> {
         details.set(id, fresh)
       })
     )
-    const handles = runs.flatMap((run) => run.coordinator_handle ?? [])
+    const handles = [
+      ...runs.map((run) => run.coordinator_handle),
+      ...workers.filter(({ runId }) => details.has(runId)).map((row) => row.agentTerminalHandle)
+    ].filter((handle) => handle !== null)
     const { terminals } =
       details.size > 0 && handles.length > 0
-        ? await read<{ terminals: { handle: string; worktreeId: string }[] }>('terminal.list', {
+        ? await read<{ terminals: (RunTerminal & { handle: string })[] }>('terminal.list', {
             handles,
             includePreview: false
           })
@@ -83,7 +87,7 @@ function createReader(): () => Promise<OrchestrationRun[]> {
       workers,
       details,
       Date.now(),
-      new Map(terminals.map(({ handle, worktreeId }) => [handle, worktreeId]))
+      new Map(terminals.map((terminal) => [terminal.handle, terminal]))
     )
   }
 }

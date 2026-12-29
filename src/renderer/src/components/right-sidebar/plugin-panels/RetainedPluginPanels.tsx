@@ -21,6 +21,7 @@ import {
   reconcilePluginPanelRetention,
   type PluginPanelRetention
 } from './plugin-panel-retention'
+import { ForkTokensPanel } from './ForkTokensPanel'
 
 const PluginPanel = lazy(() => import('./PluginPanel'))
 
@@ -64,6 +65,7 @@ function PluginPanelSlot({ tabKey, visible, onEvict }: PluginPanelSlotProps): Re
     return slot ? refuseFocusWhile(slot, () => !visibleRef.current) : undefined
   }, [])
   const evict = useCallback(() => onEvict(tabKey), [onEvict, tabKey])
+  const panel = <PluginPanel tabKey={tabKey} visible={visible} onEvict={evict} />
   return (
     <div
       ref={slotRef}
@@ -74,7 +76,11 @@ function PluginPanelSlot({ tabKey, visible, onEvict }: PluginPanelSlotProps): Re
       data-plugin-panel-surface={visible ? tabKey : undefined}
     >
       <Suspense fallback={null}>
-        <PluginPanel tabKey={tabKey} visible={visible} onEvict={evict} />
+        {tabKey === 'plugin:local.tab-tidy/tokens' ? (
+          <ForkTokensPanel>{panel}</ForkTokensPanel>
+        ) : (
+          panel
+        )}
       </Suspense>
     </div>
   )

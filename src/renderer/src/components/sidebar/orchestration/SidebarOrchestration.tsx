@@ -8,6 +8,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { FORK_ACCENT_SECTION, FORK_ACCENT_TEXT } from '@/lib/fork-accent'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
+import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
@@ -29,6 +30,7 @@ export default function SidebarOrchestration({
   const folded = useAppStoreKey('collapsedGroups', (groups) => groups.has(FOLD_KEY))
   const runs = useOrchestrationRuns(visible)
   const [opened, setOpened] = useState<ReadonlySet<string>>(() => new Set())
+  const [openedTabs, setOpenedTabs] = useState<ReadonlyMap<string, string>>(() => new Map())
   if (!visible) {
     return null
   }
@@ -100,10 +102,21 @@ export default function SidebarOrchestration({
         <OrchestrationWorkspaces
           runs={runs}
           isNew={isNew}
+          openedTabs={openedTabs}
           onOpen={(worker) => {
             setOpened((previous) => new Set(previous).add(worker.dispatchId))
             window.dispatchEvent(new Event(CLOSE_WORKSPACE_BOARD_EVENT))
-            void openOrchestrationWorker(worker, ORCHESTRATION_TARGET)
+            void openOrchestrationWorker(worker, ORCHESTRATION_TARGET).then((shown) => {
+              const { activeTabId, activeTabType, activeWorktreeId } = useAppStore.getState()
+              if (
+                shown &&
+                activeTabId &&
+                activeTabType === 'terminal' &&
+                activeWorktreeId === worker.worktreeId
+              ) {
+                setOpenedTabs((previous) => new Map(previous).set(worker.dispatchId, activeTabId))
+              }
+            })
           }}
         />
       )}

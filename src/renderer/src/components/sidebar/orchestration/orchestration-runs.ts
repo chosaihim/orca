@@ -49,11 +49,15 @@ export type MessageRow = {
   created_at: string
 }
 
+export type RunTerminal = { worktreeId: string; tabId: string }
+
 export type RunDetails = { tasks: readonly TaskRow[]; messages: readonly MessageRow[] }
 
 export type OrchestrationRunWorker = OrchestrationSessionWorker & {
   /** Its open question, else the report it ended with. */
   message: string | null
+  /** The tab its terminal is in; null once that terminal is gone. */
+  tabId: string | null
 }
 
 export type OrchestrationRun = {
@@ -121,7 +125,11 @@ function newestMessage(
     .sort((a, b) => b.sequence - a.sequence)[0]
 }
 
-function buildWorker(row: WorkerRow, details: RunDetails | undefined): OrchestrationRunWorker {
+function buildWorker(
+  row: WorkerRow,
+  details: RunDetails | undefined,
+  terminals: ReadonlyMap<string, RunTerminal>
+): OrchestrationRunWorker {
   const { projection } = row
   const task = details?.tasks.find(({ id }) => id === row.taskId)
   const messages = details?.messages ?? []
@@ -153,7 +161,8 @@ function buildWorker(row: WorkerRow, details: RunDetails | undefined): Orchestra
     summary,
     startedAt: epochMs(task?.created_at) ?? 0,
     settledAt: running ? null : (epochMs(report?.created_at) ?? epochMs(task?.completed_at)),
-    message: question?.body || report?.subject || summary || null
+    message: question?.body || report?.subject || summary || null,
+    tabId: terminals.get(row.agentTerminalHandle ?? '')?.tabId ?? null
   }
 }
 
@@ -168,7 +177,7 @@ export function buildOrchestrationRuns(
   workers: readonly WorkerRow[],
   details: ReadonlyMap<string, RunDetails>,
   now: number,
-  worktreeIdByHandle: ReadonlyMap<string, string> = new Map()
+  terminals: ReadonlyMap<string, RunTerminal> = new Map()
 ): OrchestrationRun[] {
   return runs.flatMap((run) => {
     const seen = new Set<string>()
@@ -179,7 +188,7 @@ export function buildOrchestrationRuns(
       }
       return listed
     })
-    const built = rows.map((row) => buildWorker(row, details.get(run.id)))
+    const built = rows.map((row) => buildWorker(row, details.get(run.id), terminals))
     const recent = built.some((worker) => now - (worker.settledAt ?? worker.startedAt) < RECENT_MS)
     const inProgress =
       built.some(({ state }) => state === 'working') ||
@@ -190,7 +199,7 @@ export function buildOrchestrationRuns(
           {
             id: run.id,
             objective: run.objective?.trim() || run.id,
-            coordinatorWorktreeId: worktreeIdByHandle.get(run.coordinator_handle ?? '') ?? null,
+            coordinatorWorktreeId: terminals.get(run.coordinator_handle ?? '')?.worktreeId ?? null,
             workers: built.sort((a, b) => rank(a) - rank(b))
           }
         ]
