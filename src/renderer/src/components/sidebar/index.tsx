@@ -3,7 +3,7 @@ import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import SidebarHeader from './chrome/SidebarHeader'
-import SidebarNav from './orchestration/SidebarNavWithOrchestration'
+import { SidebarNav, SidebarOrchestrationSlot } from './orchestration/SidebarOrchestrationSlot'
 import { ScopedWindowSidebarHost } from './chrome/TabWindowSidebarHost'
 import { SecondarySidebarContent } from './chrome/SecondarySidebarContent'
 import { SidebarResizeSeam } from './chrome/SidebarResizeSeam'
@@ -262,7 +262,7 @@ function Sidebar({
   )
   const sectionContent = {
     bots: botsSection,
-    projects: projectsSection,
+    projects: [<SidebarOrchestrationSlot key="orchestration" />, projectsSection],
     threads: sections.threads.enabled && (
       <ThreadsSection
         key="threads"

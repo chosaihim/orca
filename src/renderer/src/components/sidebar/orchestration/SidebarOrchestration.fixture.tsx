@@ -3,7 +3,7 @@ import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmat
 import SidebarHeader from '../chrome/SidebarHeader'
 import { SidebarContentViewport } from '../SidebarContentViewport'
 import type { MessageRow, RunRow, TaskRow, WorkerRow } from './orchestration-runs'
-import SidebarNavWithOrchestration from './SidebarNavWithOrchestration'
+import { SidebarOrchestrationSlot } from './SidebarOrchestrationSlot'
 
 const minutesAgo = (minutes: number): string =>
   new Date(Date.now() - minutes * 60_000).toISOString()
@@ -112,7 +112,7 @@ function sidebar(runs: RunRow[]) {
           style={{ height: 560 }}
         >
           <SidebarContentViewport>
-            <SidebarNavWithOrchestration />
+            <SidebarOrchestrationSlot />
             <SidebarHeader onWorkspaceBoardMenuOpenChange={() => {}} />
           </SidebarContentViewport>
         </div>

@@ -1,5 +1,8 @@
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { AttentionDot } from '@/components/bots/AttentionDot'
+import { Button } from '@/components/ui/button'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
 import { appStoreActions } from '@/store/actions'
@@ -8,6 +11,7 @@ import { SidebarSectionHeader } from '../SidebarSectionHeader'
 import { CLOSE_WORKSPACE_BOARD_EVENT } from '../workspace-board/surface/useWorkspaceBoardPanel'
 import type { OrchestrationRunWorker } from './orchestration-runs'
 import { OrchestrationRunList } from './OrchestrationRunList'
+import { startOrchestration } from './start-orchestration'
 import { ORCHESTRATION_TARGET, useOrchestrationRuns } from './use-orchestration-runs'
 
 const FOLD_KEY = 'orchestration-section'
@@ -28,6 +32,7 @@ export default function SidebarOrchestration({
   const workers = runs?.flatMap((run) => run.workers) ?? []
   const isNew = (worker: OrchestrationRunWorker): boolean =>
     (worker.settledAt ?? 0) > windowOpenedAt && !opened.has(worker.dispatchId)
+  const startLabel = t('orchestrationSidebar.start', 'New orchestration')
   const questions = workers.filter((worker) => worker.pendingQuestion).length
   const running = workers.filter((worker) => worker.state === 'working').length - questions
   return (
@@ -38,7 +43,28 @@ export default function SidebarOrchestration({
       <SidebarSectionHeader
         title={t('orchestrationSidebar.title', 'Orchestration')}
         sectionId="orchestration"
-        actions={null}
+        actions={
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                className="shrink-0"
+                aria-label={startLabel}
+                onClick={() => {
+                  window.dispatchEvent(new Event(CLOSE_WORKSPACE_BOARD_EVENT))
+                  void startOrchestration()
+                }}
+              >
+                <Plus className="size-3" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" sideOffset={6}>
+              {startLabel}
+            </TooltipContent>
+          </Tooltip>
+        }
         fold={{
           collapsed: folded,
           label: folded

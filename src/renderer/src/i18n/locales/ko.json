@@ -1,5 +1,7 @@
 {
   "orchestrationSidebar": {
+    "start": "새 오케스트레이션",
+    "noWorkspace": "먼저 워크스페이스를 여세요.",
     "title": "오케스트레이션",
     "question": "질문 있음",
     "questions": "질문 {{value0}}개",

@@ -1,5 +1,7 @@
 {
   "orchestrationSidebar": {
+    "start": "New orchestration",
+    "noWorkspace": "Open a workspace first.",
     "title": "Orchestration",
     "question": "Question",
     "questions": "Questions: {{value0}}",
