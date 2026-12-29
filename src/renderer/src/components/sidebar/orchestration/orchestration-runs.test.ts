@@ -96,4 +96,17 @@ describe('buildOrchestrationRuns', () => {
     )
     expect(built?.workers.map(({ dispatchId }) => dispatchId)).toEqual(['ctx_a2'])
   })
+
+  it('places a Run in the workspace of its coordinator terminal', () => {
+    const place = (handles: [string, string][]): string | null | undefined =>
+      buildOrchestrationRuns(
+        [{ ...run, coordinator_handle: 'term_boss' }],
+        [worker('a')],
+        details(['a']),
+        NOW,
+        new Map(handles)
+      )[0]?.coordinatorWorktreeId
+    expect(place([['term_boss', 'folder:1']])).toBe('folder:1')
+    expect(place([['term_other', 'folder:1']])).toBeNull()
+  })
 })

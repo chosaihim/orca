@@ -36,7 +36,7 @@ import {
 } from '@/lib/workspace/sidebar-visibility/unused-bare-stores'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { useRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
-import { useBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
+import { useSectionHiddenWorktreeIdentities } from '../../orchestration/use-section-hidden-identities'
 import {
   canHidePoppedOut,
   currentWindowKey
@@ -110,7 +110,7 @@ export function useVisibleSidebarWorktrees(args: {
   } = filterState
   const hidePoppedOutWorkspaces = rawHidePoppedOutWorkspaces === true && canHidePoppedOut()
   const worktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
-  const botListedWorktreeIdentities = useBotHiddenWorktreeIdentities()
+  const botListedWorktreeIdentities = useSectionHiddenWorktreeIdentities()
   const everyRelayedWslCopy = useRelayedWslCopies()
   const relayedWslCopies = ignoreRelayedWslCopies ? undefined : everyRelayedWslCopy
   const repos = useAppStoreKey('repos')

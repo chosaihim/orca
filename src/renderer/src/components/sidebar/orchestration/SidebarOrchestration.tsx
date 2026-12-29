@@ -1,16 +1,19 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { AttentionDot } from '@/components/bots/AttentionDot'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { FORK_ACCENT_SECTION, FORK_ACCENT_TEXT } from '@/lib/fork-accent'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
 import { CLOSE_WORKSPACE_BOARD_EVENT } from '../workspace-board/surface/useWorkspaceBoardPanel'
 import type { OrchestrationRunWorker } from './orchestration-runs'
-import { OrchestrationRunList } from './OrchestrationRunList'
+import { OrchestrationWorkspaces } from './OrchestrationWorkspaces'
 import { startOrchestration } from './start-orchestration'
 import { ORCHESTRATION_TARGET, useOrchestrationRuns } from './use-orchestration-runs'
 
@@ -38,7 +41,10 @@ export default function SidebarOrchestration({
   return (
     <div
       data-sidebar-orchestration=""
-      className="flex max-h-[40%] min-h-12 shrink-0 flex-col border-b border-worktree-sidebar-section-divider pb-2"
+      className={cn(
+        'flex max-h-[40%] min-h-12 shrink-0 flex-col border-b border-b-worktree-sidebar-section-divider pb-2',
+        FORK_ACCENT_SECTION
+      )}
     >
       <SidebarSectionHeader
         title={t('orchestrationSidebar.title', 'Orchestration')}
@@ -50,11 +56,13 @@ export default function SidebarOrchestration({
                 type="button"
                 variant="ghost"
                 size="icon-xs"
-                className="shrink-0"
+                className={cn('shrink-0', FORK_ACCENT_TEXT)}
                 aria-label={startLabel}
                 onClick={() => {
                   window.dispatchEvent(new Event(CLOSE_WORKSPACE_BOARD_EVENT))
-                  void startOrchestration()
+                  void startOrchestration().catch((error: unknown) =>
+                    toast.error(error instanceof Error ? error.message : String(error))
+                  )
                 }}
               >
                 <Plus className="size-3" />
@@ -89,7 +97,7 @@ export default function SidebarOrchestration({
         }
       />
       {folded || runs === null ? null : (
-        <OrchestrationRunList
+        <OrchestrationWorkspaces
           runs={runs}
           isNew={isNew}
           onOpen={(worker) => {

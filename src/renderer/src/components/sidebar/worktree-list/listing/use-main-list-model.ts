@@ -8,7 +8,7 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
 import { useRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
-import { useBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
+import { useSectionHiddenWorktreeIdentities } from '../../orchestration/use-section-hidden-identities'
 import { useDesktopSidebarFeed } from '@/store/workspaces/sidebar-feed/desktop-sidebar-feed'
 import {
   overlaySidebarPendingLayer,
@@ -151,7 +151,7 @@ export function useMainSidebarListModel(args: SidebarListModelArgs): SidebarList
     filterState.hidePoppedOutWorkspaces === true &&
     canHidePoppedOut({ effectiveWindowKey: thisWindowKey, projectScope: args.projectWindowScope })
   // The window-model list leaves these out too (compute-visible-worktrees.ts).
-  const botListedWorktreeIdentities = useBotHiddenWorktreeIdentities()
+  const botListedWorktreeIdentities = useSectionHiddenWorktreeIdentities()
   const visibleReposForRows = useMainVisibleRepos({
     repos,
     filterState,

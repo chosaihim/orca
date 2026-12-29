@@ -1,7 +1,7 @@
 {
   "orchestrationSidebar": {
     "start": "New orchestration",
-    "noWorkspace": "Open a workspace first.",
+    "noGroup": "Add a project folder first.",
     "title": "Orchestration",
     "question": "Question",
     "questions": "Questions: {{value0}}",

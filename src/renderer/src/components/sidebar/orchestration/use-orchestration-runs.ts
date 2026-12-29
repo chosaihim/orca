@@ -70,7 +70,21 @@ function createReader(): () => Promise<OrchestrationRun[]> {
         details.set(id, fresh)
       })
     )
-    return buildOrchestrationRuns(runs, workers, details, Date.now())
+    const handles = runs.flatMap((run) => run.coordinator_handle ?? [])
+    const { terminals } =
+      details.size > 0 && handles.length > 0
+        ? await read<{ terminals: { handle: string; worktreeId: string }[] }>('terminal.list', {
+            handles,
+            includePreview: false
+          })
+        : { terminals: [] }
+    return buildOrchestrationRuns(
+      runs,
+      workers,
+      details,
+      Date.now(),
+      new Map(terminals.map(({ handle, worktreeId }) => [handle, worktreeId]))
+    )
   }
 }
 

@@ -1,6 +1,7 @@
 import { EyeOff, Trash2 } from 'lucide-react'
 import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { FORK_ACCENT_TEXT } from '@/lib/fork-accent'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
@@ -69,6 +70,7 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
       {/* Use Radix’s direct title prop for project-removal copy; wrapper elements break flat roving-keyboard navigation. */}
       <DropdownMenuItem
         variant={hidesProject ? 'default' : 'destructive'}
+        className={hidesProject ? FORK_ACCENT_TEXT : undefined}
         onSelect={handleDelete}
         disabled={
           contextDeletePending ||
@@ -84,7 +86,11 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
             : undefined
         }
       >
-        {hidesProject ? <EyeOff className="size-3.5" /> : <Trash2 className="size-3.5" />}
+        {hidesProject ? (
+          <EyeOff className="size-3.5 text-current" />
+        ) : (
+          <Trash2 className="size-3.5" />
+        )}
         {label}
         {shouldShowWorktreeContextMenuDeleteShortcut({
           isMultiContext,

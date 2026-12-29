@@ -56,7 +56,13 @@ export type OrchestrationRunWorker = OrchestrationSessionWorker & {
   message: string | null
 }
 
-export type OrchestrationRun = { id: string; objective: string; workers: OrchestrationRunWorker[] }
+export type OrchestrationRun = {
+  id: string
+  objective: string
+  workers: OrchestrationRunWorker[]
+  /** Where its coordinator's terminal is; null once that terminal is gone. */
+  coordinatorWorktreeId: string | null
+}
 
 /** SQLite's UTC timestamps carry no zone. */
 function epochMs(timestamp: string | null | undefined): number | null {
@@ -161,7 +167,8 @@ export function buildOrchestrationRuns(
   runs: readonly RunRow[],
   workers: readonly WorkerRow[],
   details: ReadonlyMap<string, RunDetails>,
-  now: number
+  now: number,
+  worktreeIdByHandle: ReadonlyMap<string, string> = new Map()
 ): OrchestrationRun[] {
   return runs.flatMap((run) => {
     const seen = new Set<string>()
@@ -183,6 +190,7 @@ export function buildOrchestrationRuns(
           {
             id: run.id,
             objective: run.objective?.trim() || run.id,
+            coordinatorWorktreeId: worktreeIdByHandle.get(run.coordinator_handle ?? '') ?? null,
             workers: built.sort((a, b) => rank(a) - rank(b))
           }
         ]

@@ -1,28 +1,59 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { getDetectionTargetIdentityForWorktree } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { resolveDefaultAgentForWorktreeNewTab } from '@/lib/agent-session/launch/shortcuts/agent-tab-shortcuts'
+import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
+import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
+import {
+  isOrchestrationWorkspace,
+  ORCHESTRATION_WORKSPACE_COMMENT
+} from '../../../../../shared/folder-workspaces/orchestration-workspace'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 
-/** Opens the default agent in the current workspace with `/orchestration` typed but not sent. */
+/** The project group whose folder orchestrations run in: it holds every project they may touch. */
+const HOME_GROUP_NAME = 'h2k'
+
+/** Opens a new workspace in the home group's folder, listed under Orchestration, with the default
+ *  agent running and `/orchestration` typed but not sent. */
 export async function startOrchestration(): Promise<void> {
-  const worktreeId = useAppStore.getState().activeWorktreeId
-  if (!worktreeId) {
-    toast.message(translate('orchestrationSidebar.noWorkspace', 'Open a workspace first.'))
-    return
-  }
-  const target = getDetectionTargetIdentityForWorktree(useAppStore.getState(), worktreeId)
-  const agent = await resolveDefaultAgentForWorktreeNewTab(useAppStore.getState, worktreeId)
   const state = useAppStore.getState()
-  // The user moved on, or the workspace changed hosts, while the agent was being looked up.
-  if (
-    state.activeWorktreeId !== worktreeId ||
-    getDetectionTargetIdentityForWorktree(state, worktreeId) !== target
-  ) {
+  const groups = state.projectGroups.filter((group) => !group.parentGroupId && group.parentPath)
+  const home = groups.find((group) => group.name === HOME_GROUP_NAME) ?? groups[0]
+  if (!home) {
+    toast.error(translate('orchestrationSidebar.noGroup', 'Add a project folder first.'))
     return
   }
+  // One past the highest number in use, so removing an older one never repeats a name.
+  const last = Math.max(
+    0,
+    ...selectFolderWorkspaces(state)
+      .filter(isOrchestrationWorkspace)
+      .map(({ name }) => Number(/\d+$/.exec(name)?.[0] ?? 0))
+  )
+  const created = await appStoreActions.createFolderWorkspace(
+    {
+      projectGroupId: home.id,
+      name: `${translate('orchestrationSidebar.title', 'Orchestration')} ${last + 1}`
+    },
+    { runtimeEnvironmentId: null }
+  )
+  if (!created) {
+    return
+  }
+  await appStoreActions.updateFolderWorkspace(created.folderWorkspace.id, {
+    comment: ORCHESTRATION_WORKSPACE_COMMENT
+  })
+  const worktreeId = folderWorkspaceKey(created.folderWorkspace.id)
+  const agent = await resolveDefaultAgentForWorktreeNewTab(useAppStore.getState, worktreeId)
+  activateAndRevealWorkspaceWithOutcome(worktreeId, {
+    // Without an agent the workspace opens its usual shell.
+    providesInitialSurface: agent !== null,
+    revealInSidebar: false,
+    clearSidebarFilters: false
+  })
   if (!agent) {
     toast.error(
       translate(
@@ -32,7 +63,6 @@ export async function startOrchestration(): Promise<void> {
     )
     return
   }
-  state.setActiveView('terminal')
   launchAgentInNewTabWithOutcome({
     requestId: createNonSecureContextUuid(),
     agent,

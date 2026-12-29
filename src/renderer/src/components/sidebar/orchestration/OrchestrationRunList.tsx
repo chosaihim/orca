@@ -107,16 +107,8 @@ export function OrchestrationRunList({
   isNew: (worker: OrchestrationRunWorker) => boolean
   onOpen: (worker: OrchestrationRunWorker) => void
 }): React.JSX.Element {
-  const t = useTranslate()
-  if (runs.length === 0) {
-    return (
-      <p className="px-4 py-1 text-xs text-muted-foreground">
-        {t('orchestrationSidebar.empty', 'No workers running')}
-      </p>
-    )
-  }
   return (
-    <div className="worktree-sidebar-scrollbar flex min-h-0 flex-col gap-2 overflow-y-auto px-2">
+    <>
       {runs.map((run) => (
         <section key={run.id} aria-label={run.objective}>
           <h3
@@ -136,6 +128,6 @@ export function OrchestrationRunList({
           ))}
         </section>
       ))}
-    </div>
+    </>
   )
 }
