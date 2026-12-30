@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { installWindowVisibilityTimeoutPoller } from '@/lib/window-activity/window-visibility-timeout-poller'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   buildOrchestrationRuns,
@@ -20,7 +21,7 @@ const WORKER_LIMIT = 100
 const MESSAGE_LIMIT = 100
 const POLL_MS = 4_000
 
-function read<T>(method: string, params: Record<string, unknown>): Promise<T> {
+function read<T>(method: RpcMethodName, params: Record<string, unknown>): Promise<T> {
   return callRuntimeRpc<T>(ORCHESTRATION_TARGET, method, params, {
     suppressFeatureInteraction: true,
     background: true

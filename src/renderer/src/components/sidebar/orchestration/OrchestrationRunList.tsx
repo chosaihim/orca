@@ -1,7 +1,7 @@
 import { SquareTerminal } from 'lucide-react'
 import { AgentTypeIcon } from '@/components/agent/icons/agent-type-icon'
-import { AttentionDot } from '@/components/bots/AttentionDot'
-import { WorkerActivityRow } from '@/components/bots/WorkerActivityRow'
+import { AttentionDot } from '@/components/bots/needs-you/AttentionDot'
+import { WorkerActivityRow } from '@/components/bots/work/WorkerActivityRow'
 import { formatUiShortTimeAgo } from '@/i18n/short-time-ago'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import {

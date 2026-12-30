@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { useMemo } from 'react'
-import { AttentionDot } from '@/components/bots/AttentionDot'
+import { AttentionDot } from '@/components/bots/needs-you/AttentionDot'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
